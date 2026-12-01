@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Download MyKiwi Browser · Features, extensions and install guide</title>
+<meta name="description" content="Download the MyKiwi Browser APK and the Cloud Tools extension. Features, extensions, screenshots and step-by-step install guide.">
+<link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/styles.css"></head>
+<body>
+<main class="wrap">
+  <section class="hero" id="download">
+    <div data-hero>
+      <span class="eyebrow" id="ver">Version …</span>
+      <h1>MyKiwi <em>Browser</em></h1>
+      <p class="lead">Chromium speed, Chrome extensions, adblock and night mode, rebranded and owned by you. Package <code id="pkg"></code>.</p>
+      <div class="cta">
+        <a class="btn neon" href="/download/apk" id="apk-btn">⬇ Download APK</a>
+        <a class="btn ghost" href="/download/extension">☁ Cloud Tools extension (.zip)</a>
+      </div>
+      <p id="apk-note" style="color:var(--muted);font-size:14px;margin-top:14px"></p>
+      <p id="live" style="font-size:14px;margin-top:6px"></p>
+    </div>
+    <div><div class="phone" aria-hidden="true"><div class="screen"><div class="notch"></div>
+<div class="splash"><div><img src="/logo.svg" alt=""><b>MyKiwi Browser</b><small>by Femi Boy</small></div></div>
+<div class="page"><div class="tile big"></div><div class="row"><span>🛡️</span><span>🌙</span><span>🧩</span><span>☁️</span></div><div class="row"><span>⬇️</span><span>🖥️</span><span>🏠</span><span>🔒</span></div><div class="tile"></div><div class="tile"></div></div>
+<div class="bottombar"><b>●</b> mykiwi.app/search <span style="margin-left:auto">⋮</span></div></div></div></div>
+  </section>
+
+  <section>
+    <div data-reveal><h2>Features</h2></div>
+    <div class="grid g3" id="feat" data-stagger style="margin-top:24px"></div>
+  </section>
+
+  <section>
+    <div data-reveal><h2>Extensions &amp; what they do</h2><p class="lead">Status updates in real time when the Cloud Tools extension is installed in the browser you're using.</p></div>
+    <div class="card" style="margin-top:24px;padding:0" data-reveal><table><thead><tr><th>Status</th><th>Extension</th><th>Purpose</th><th>Group</th></tr></thead><tbody id="ext-rows"></tbody></table></div>
+  </section>
+
+  <section>
+    <div data-reveal><h2>Screenshots</h2><p class="lead">Previews of the main screens. Replace them with real device captures in <code>site/screenshots/</code> after your first build.</p></div>
+    <div class="grid g4" data-stagger style="margin-top:24px">
+      <div><div class="shot"><div class="bar n"></div><div class="blk" style="background:linear-gradient(135deg,#7c3aed,#39ff14)"></div><div class="bar"></div><div class="bar"></div></div><p style="text-align:center;color:var(--muted)">Home & speed dial</p></div>
+      <div><div class="shot" style="background:#05010c"><div class="bar"></div><div class="blk" style="background:#0b0418"></div><div class="bar n"></div></div><p style="text-align:center;color:var(--muted)">Night mode</p></div>
+      <div><div class="shot"><div class="bar n" style="width:70%"></div><div class="blk"></div><div class="blk"></div><div class="bar"></div></div><p style="text-align:center;color:var(--muted)">Chrome extensions</p></div>
+      <div><div class="shot"><div class="blk"></div><div class="bar"></div><div class="bar n" style="width:100%;height:30px;border-radius:999px"></div></div><p style="text-align:center;color:var(--muted)">Bottom address bar</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="grid g2">
+      <div data-reveal><h2>Install the APK</h2><ol class="steps">
+        <li>Tap <b>Download APK</b> above on your Android phone.</li>
+        <li>Open the downloaded file. If asked, allow <b>Install unknown apps</b> for your browser or file manager.</li>
+        <li>Tap <b>Install</b>, then open MyKiwi. You'll see the MyKiwi splash screen.</li>
+        <li>Open <b>⋮ → Extensions → Chrome Web Store</b> to add any extension.</li>
+      </ol></div>
+      <div data-reveal><h2>Install Cloud Tools</h2><ol class="steps">
+        <li>Download the <b>Cloud Tools .zip</b> and unzip it.</li>
+        <li>In MyKiwi (or Chrome/Kiwi), open <code>chrome://extensions</code> and turn on <b>Developer mode</b>.</li>
+        <li>Tap <b>Load unpacked</b> (or <b>+ (from .zip)</b> in Kiwi) and pick the folder or zip.</li>
+        <li>Open the extension's <b>Cloud settings</b>, paste your cloud URL and public key. Now any site you visit can be edited and saved.</li>
+      </ol></div>
+    </div>
+  </section>
+</main>
+<script type="module">
+import { layout, BRAND, FEATURES, EXTENSIONS, listenForExtension, esc } from "/data.js";
+import { animatePage } from "/motion.js";
+layout("browser");
+document.getElementById("pkg").textContent = BRAND.package;
+document.getElementById("feat").innerHTML = FEATURES.map(([i,t,d]) => `<div class="card"><div class="icon">${i}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("");
+const rows = document.getElementById("ext-rows");
+rows.innerHTML = EXTENSIONS.map(e => `<tr data-ext="${e.id}"><td class="st">${e.group==="Kiwi core"?'<span class="ok">● Included</span>':'<span class="warn">○ Not detected</span>'}</td><td><b>${esc(e.name)}</b></td><td style="color:var(--muted)">${esc(e.purpose)}</td><td><span class="tag ${e.group==="Kiwi core"?"violet":""}">${e.group}</span></td></tr>`).join("");
+listenForExtension(({ version, extensions, cloud }) => {
+  document.getElementById("live").innerHTML = `<span class="ok">● Cloud Tools v${esc(version)} detected</span> · cloud ${cloud.ok ? '<span class="ok">connected</span>' : '<span class="warn">not connected</span>'}`;
+  extensions.forEach(x => { const td = rows.querySelector(`[data-ext="${x.id}"] .st`); if (td) td.innerHTML = x.on ? '<span class="ok">● Live</span>' : '<span class="bad">○ Off</span>'; });
+});
+fetch("/api/status").then(r => r.json()).then(s => {
+  document.getElementById("ver").textContent = "Version " + (s.release?.tag || BRAND.version) + (s.release ? "" : " · source");
+  document.getElementById("apk-note").textContent = s.release?.apk ? `Latest APK: ${s.release.apk.name} (${(s.release.apk.size/1048576).toFixed(1)} MB)` : "No APK release published yet. The button opens your GitHub Releases page; see the README to build one.";
+}).catch(() => {});
+animatePage();
+</script>
+</body></html>

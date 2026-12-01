@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <header><img src="icons/icon48.png" alt=""><div><h1>MyKiwi Cloud Tools</h1><p id="cloud">Checking cloud…</p></div></header>
+  <section class="modes">
+    <button data-mode="edit">Edit text</button>
+    <button data-mode="insert">Add words/numbers</button>
+    <button data-mode="off">Stop</button>
+  </section>
+  <p class="hint" id="page"></p>
+  <h2>Extensions (live status)</h2>
+  <ul id="exts"></ul>
+  <h2>Endpoints this site called <span id="epc"></span></h2>
+  <ul id="eps" class="log"></ul>
+  <h2>Recent sessions</h2>
+  <ul id="sess" class="log"></ul>
+  <footer><a href="options.html" target="_blank">Cloud settings</a></footer>
+  <script src="popup.js"></script>
+</body></html>

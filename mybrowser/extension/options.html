@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><title>MyKiwi Cloud settings</title><link rel="stylesheet" href="popup.css">
+<style>body{width:auto;max-width:560px;margin:40px auto}label{display:block;margin:14px 0 4px;color:var(--violet)}input{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)}button{margin-top:16px;padding:10px 16px;border:0;border-radius:8px;background:var(--neon);color:#0f0620;font-weight:700;cursor:pointer}code{color:var(--neon)}</style></head>
+<body>
+<h1>Cloud settings</h1>
+<p>Paste the project URL and the public (anon/publishable) key of your Lovable Cloud or Supabase backend. Create the table first with <code>cloud/schema.sql</code> from the repo.</p>
+<label for="url">Cloud URL</label><input id="url" placeholder="https://xxxx.supabase.co">
+<label for="key">Public anon key</label><input id="key" placeholder="eyJhbGciOi...">
+<button id="save">Save & test</button>
+<p id="out"></p>
+<script src="options.js"></script>
+</body></html>

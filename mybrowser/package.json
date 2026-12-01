@@ -1,0 +1,13 @@
+{
+  "name": "mykiwi-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Website, dashboard and Cloud Tools extension for MyKiwi Browser (fork of Kiwi Browser).",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "zip:extension": "cd extension && rm -f ../site/downloads/mykiwi-cloud-tools.zip && zip -r ../site/downloads/mykiwi-cloud-tools.zip . -x '*.DS_Store'"
+  }
+}

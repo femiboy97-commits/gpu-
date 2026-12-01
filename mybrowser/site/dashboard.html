@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MyKiwi Dashboard · Fork status and builds</title>
+<link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/styles.css"></head>
+<body>
+<main class="wrap">
+  <section style="padding-bottom:30px" data-hero>
+    <span class="eyebrow">Fork control room</span>
+    <h1 style="font-size:clamp(34px,5vw,56px)">Dashboard</h1>
+    <p class="lead" id="sub">Loading repository status…</p>
+  </section>
+  <div class="grid g4" data-stagger id="stats"></div>
+  <section style="padding-top:40px">
+    <div class="grid g2">
+      <div class="card" data-reveal><h3>Repository</h3><table id="repo"></table></div>
+      <div class="card" data-reveal><h3>Latest commit</h3><div id="commit" style="color:var(--muted)"></div></div>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="card" data-reveal style="padding:0">
+      <div style="padding:22px 22px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h3 style="margin:0">Builds · <code>.github/workflows/build_apk.yml</code></h3>
+        <a class="btn ghost" style="margin-left:auto;padding:8px 14px" id="run-link" target="_blank" rel="noopener">Run a build on GitHub →</a></div>
+      <table><thead><tr><th>Status</th><th>Run</th><th>Branch</th><th>Started</th><th>Duration</th></tr></thead><tbody id="runs"></tbody></table>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="card" data-reveal><h3>Cloud Tools in this browser</h3><div id="ext" style="color:var(--muted)">Not detected. Install the extension from <a href="/my-browser#download" class="ok">My Browser</a> to see live status here.</div></div>
+  </section>
+</main>
+<script type="module">
+import { layout, BRAND, listenForExtension, esc } from "/data.js";
+import { animatePage } from "/motion.js";
+layout("dashboard");
+const ago = (d) => { if (!d) return "—"; const s = (Date.now() - new Date(d)) / 1000; return s < 3600 ? Math.round(s/60) + " min ago" : s < 86400 ? Math.round(s/3600) + " h ago" : Math.round(s/86400) + " days ago"; };
+const badge = (r) => r.status !== "completed" ? `<span class="warn">● ${esc(r.status)}</span>` : r.conclusion === "success" ? '<span class="ok">● success</span>' : `<span class="bad">● ${esc(r.conclusion)}</span>`;
+document.getElementById("run-link").href = `https://github.com/${BRAND.repo}/actions/workflows/build_apk.yml`;
+
+async function load() {
+  let s; try { s = await (await fetch("/api/status")).json(); } catch { document.getElementById("sub").textContent = "Couldn't reach the server."; return; }
+  if (s.error) { document.getElementById("sub").innerHTML = `<span class="bad">${esc(s.error)}</span>`; }
+  const r = s.repo || {}, last = s.runs?.[0];
+  document.getElementById("sub").innerHTML = `<b>${esc(BRAND.name)}</b> · <a class="ok" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(BRAND.repo)}</a> · refreshed ${new Date(s.fetchedAt).toLocaleTimeString()}`;
+  document.getElementById("stats").innerHTML = [
+    ["Version", s.release?.tag || s.version || BRAND.version],
+    ["Last build", last ? `${badge(last)}` : "No runs yet"],
+    ["Last build time", last ? ago(last.created_at) : "—"],
+    ["Last push", ago(r.pushed_at)]
+  ].map(([k,v]) => `<div class="card stat"><small>${k}</small><b>${v}</b></div>`).join("");
+  document.getElementById("repo").innerHTML = [
+    ["Default branch", r.default_branch], ["Visibility", r.private ? "Private" : "Public"], ["Fork of", r.parent || "—"],
+    ["Stars", r.stars], ["Open issues", r.open_issues], ["Size", r.size_kb ? (r.size_kb/1048576).toFixed(2) + " GB" : "—"]
+  ].map(([k,v]) => `<tr><th>${k}</th><td>${esc(v ?? "—")}</td></tr>`).join("");
+  const c = s.commit;
+  document.getElementById("commit").innerHTML = c ? `<p style="color:var(--text);margin:8px 0">${esc(c.message.split("\n")[0])}</p><p><code>${esc(c.sha.slice(0,7))}</code> by ${esc(c.author)} · ${ago(c.date)}</p>` : "—";
+  document.getElementById("runs").innerHTML = (s.runs || []).map(x => `<tr><td>${badge(x)}</td><td><a class="ok" href="${esc(x.html_url)}" target="_blank" rel="noopener">#${x.run_number} ${esc(x.display_title || "")}</a></td><td>${esc(x.head_branch)}</td><td>${ago(x.created_at)}</td><td>${x.status === "completed" ? Math.round((new Date(x.updated_at) - new Date(x.created_at))/60000) + " min" : "running"}</td></tr>`).join("") || '<tr><td colspan="5" style="color:var(--muted)">No builds have run yet. Use “Run a build on GitHub”.</td></tr>';
+}
+load(); setInterval(load, 60000);
+listenForExtension(({ version, extensions, cloud }) => {
+  document.getElementById("ext").innerHTML = `<p><span class="ok">● v${esc(version)} active</span> · cloud ${cloud.ok ? '<span class="ok">connected</span>' : '<span class="warn">not connected</span>'}</p>` +
+    extensions.map(e => `<p style="margin:6px 0">${e.on ? '<span class="ok">●</span>' : '<span class="bad">○</span>'} <b style="color:var(--text)">${esc(e.name)}</b> · ${esc(e.purpose)}</p>`).join("");
+});
+animatePage();
+</script>
+</body></html>

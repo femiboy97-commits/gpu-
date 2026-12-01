@@ -1,0 +1,8 @@
+services:
+  mykiwi:
+    build: .
+    ports: ["3000:3000"]
+    environment:
+      GITHUB_REPO: femiboy97-commits/gpu-
+      # GITHUB_TOKEN: optional, raises the GitHub API rate limit for the dashboard
+    restart: unless-stopped

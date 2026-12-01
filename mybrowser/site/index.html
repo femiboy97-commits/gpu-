@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MyKiwi Browser · Fast Android browser with Chrome extensions</title>
+<meta name="description" content="MyKiwi Browser by Femi Boy: a fast Chromium browser for Android with Chrome extensions, adblock, night mode and cloud-saved website edits.">
+<link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/styles.css"></head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div data-hero>
+      <span class="eyebrow">Forked from Kiwi Browser · Chromium</span>
+      <h1>Your web, <em>your browser.</em></h1>
+      <p class="lead">MyKiwi is a fast Android browser with full Chrome extension support, built-in adblock, night mode, and cloud tools that let you edit any website and keep the changes.</p>
+      <div class="cta"><a class="btn neon" href="/my-browser#download">Download APK</a><a class="btn ghost" href="/my-browser">Explore the browser →</a></div>
+    </div>
+    <div><div class="phone" aria-hidden="true"><div class="screen"><div class="notch"></div>
+<div class="splash"><div><img src="/logo.svg" alt=""><b>MyKiwi Browser</b><small>by Femi Boy</small></div></div>
+<div class="page"><div class="tile big"></div><div class="row"><span>🛡️</span><span>🌙</span><span>🧩</span><span>☁️</span></div><div class="row"><span>⬇️</span><span>🖥️</span><span>🏠</span><span>🔒</span></div><div class="tile"></div><div class="tile"></div></div>
+<div class="bottombar"><b>●</b> mykiwi.app/search <span style="margin-left:auto">⋮</span></div></div></div></div>
+  </section>
+
+  <section>
+    <div data-reveal><span class="eyebrow">Extensions</span><h2>Everything Kiwi had, <em>plus cloud superpowers.</em></h2><p class="lead">Each tile shows what it does. Install the Cloud Tools extension and the dots go live.</p></div>
+    <div class="grid g3" id="ext-grid" data-stagger style="margin-top:30px"></div>
+  </section>
+
+  <section>
+    <div data-reveal><span class="eyebrow">Features</span><h2>Built for your thumb.</h2></div>
+    <div class="grid g4" id="feat-grid" data-stagger style="margin-top:30px"></div>
+  </section>
+
+  <section data-reveal style="text-align:center">
+    <h2>Ready to make it <em>yours?</em></h2>
+    <p class="lead" style="margin:0 auto">Grab the APK, add the Cloud Tools extension, and start editing the web.</p>
+    <div class="cta" style="justify-content:center"><a class="btn neon" href="/my-browser#download">Get MyKiwi</a><a class="btn ghost" href="/dashboard">Open dashboard</a></div>
+  </section>
+</main>
+<script type="module">
+import { layout, FEATURES, EXTENSIONS, listenForExtension, esc } from "/data.js";
+import { animatePage } from "/motion.js";
+layout("home");
+document.getElementById("feat-grid").innerHTML = FEATURES.map(([i,t,d]) => `<div class="card"><div class="icon">${i}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("");
+const grid = document.getElementById("ext-grid");
+grid.innerHTML = EXTENSIONS.map(e => `<div class="card" data-ext="${e.id}"><span class="tag ${e.group==="Kiwi core"?"violet":""}">${e.group}</span><h3>${esc(e.name)}</h3><p>${esc(e.purpose)}</p><p class="live" style="margin-top:10px;font-size:13px"></p></div>`).join("");
+grid.querySelectorAll('[data-ext]').forEach(c => { c.querySelector('.live').innerHTML = c.querySelector('.tag.violet') ? '<span class="ok">● Included in the fork</span>' : '<span class="warn">○ Install Cloud Tools to activate</span>'; });
+listenForExtension(({ extensions }) => extensions.forEach(x => { const el = grid.querySelector(`[data-ext="${x.id}"] .live`); if (el) el.innerHTML = x.on ? '<span class="ok">● Live in this browser</span>' : '<span class="bad">○ Turned off</span>'; }));
+animatePage();
+</script>
+</body></html>
