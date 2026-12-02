@@ -1,0 +1,17 @@
+CREATE TYPE public.app_role AS ENUM ('publisher');
+CREATE TABLE public.user_roles(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),user_id uuid REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL,role public.app_role NOT NULL,UNIQUE(user_id,role));
+GRANT SELECT ON public.user_roles TO authenticated;
+GRANT ALL ON public.user_roles TO service_role;
+ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Read own roles" ON public.user_roles FOR SELECT TO authenticated USING(auth.uid()=user_id);
+CREATE FUNCTION public.has_role(_user_id uuid,_role public.app_role) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$ SELECT EXISTS(SELECT 1 FROM public.user_roles WHERE user_id=_user_id AND role=_role) $$;
+CREATE TABLE public.shared_edits(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),publisher_id uuid NOT NULL,page_url text NOT NULL CHECK(length(page_url)<=2048),selector text NOT NULL CHECK(length(selector) BETWEEN 1 AND 1000),replacement text NOT NULL CHECK(length(replacement)<=10000),enabled boolean NOT NULL DEFAULT true,updated_at timestamptz NOT NULL DEFAULT now(),UNIQUE(page_url,selector));
+GRANT SELECT ON public.shared_edits TO anon;
+GRANT SELECT,INSERT,UPDATE ON public.shared_edits TO authenticated;
+GRANT ALL ON public.shared_edits TO service_role;
+ALTER TABLE public.shared_edits ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Read enabled shared edits" ON public.shared_edits FOR SELECT TO anon,authenticated USING(enabled);
+CREATE POLICY "Publishers read own inactive edits" ON public.shared_edits FOR SELECT TO authenticated USING(auth.uid()=publisher_id AND public.has_role(auth.uid(),'publisher'));
+CREATE POLICY "Publish authorized overlays" ON public.shared_edits FOR INSERT TO authenticated WITH CHECK(auth.uid()=publisher_id AND public.has_role(auth.uid(),'publisher'));
+CREATE POLICY "Update own published overlays" ON public.shared_edits FOR UPDATE TO authenticated USING(auth.uid()=publisher_id AND public.has_role(auth.uid(),'publisher')) WITH CHECK(auth.uid()=publisher_id AND public.has_role(auth.uid(),'publisher'));
+ALTER PUBLICATION supabase_realtime ADD TABLE public.shared_edits;
